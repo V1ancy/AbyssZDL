@@ -63,6 +63,9 @@ jobs:
              -o /tmp/abyss_host src/custom/abyss/host.c src/custom/abyss/abyss.c -lm
           echo "host build OK"
 
+      - name: Dépendances Python
+        run: pip install pillow numpy
+
       - name: Compiler le ZDL
         run: |
           cd zms

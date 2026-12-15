@@ -43,8 +43,10 @@
 
 #include "../../airwindows/common/zoom_params.h"
 #include "abyss_params.h"
+#ifdef ABYSS_SCREEN
 #include "../common/zvis.h"
 #include "abyss_art.h"
+#endif
 
 #ifndef ABYSS_AUDIO_FUNC
 #define ABYSS_AUDIO_FUNC Fx_DLY_Abyss
@@ -139,8 +141,10 @@ typedef struct AbState {
     float xa, oL, oR;
     float lev[AB_NL];
     float warp;
+#ifdef ABYSS_SCREEN
     unsigned char ln[64];
     ZvState z;
+#endif
     float dif[AB_ND][AB_DLEN];
     float lap[AB_NL][AB_ALEN];
     float line[AB_NL][AB_LLEN];
@@ -179,6 +183,7 @@ static inline float ab_exp2(float x)
     return c.f * (1.0f + fr * (1.0f + fr * (0.5f + fr * (0.16666667f + fr * (0.041666668f + fr * 0.0083333338f)))));
 }
 
+#ifdef ABYSS_SCREEN
 AB_INLINE(ab_hrun)
 static inline void ab_hrun(ZvState *z, int x0, int x1, int y, int every)
 {
@@ -196,6 +201,7 @@ static inline void ab_hrun(ZvState *z, int x0, int x1, int y, int every)
         for (; x <= x1; x += every) row[x] |= m;
     }
 }
+#endif
 
 /* soft clip for the wet signal, flat past +-3 */
 AB_INLINE(ab_sat)
@@ -250,7 +256,9 @@ void ABYSS_AUDIO_FUNC(ab_word *ctx)
         st->inG = 1.0f;
         st->xa = st->oL = st->oR = 0.0f;
         st->warp = 0.5f;
+#ifdef ABYSS_SCREEN
         zv_init(&st->z, AB_FXID, _Fx_DLY_Abyss_Info);
+#endif
         return;
     }
     if (!st->ready) {
@@ -398,6 +406,7 @@ void ABYSS_AUDIO_FUNC(ab_word *ctx)
         st->lp[k] = l; st->hp[k] = h;
     }
 
+#ifdef ABYSS_SCREEN
     /* --- the screen: one piece of the frame per callback --- */
     {
         unsigned int *info = _Fx_DLY_Abyss_Info;
@@ -461,4 +470,5 @@ void ABYSS_AUDIO_FUNC(ab_word *ctx)
             st->step = 0u;
         }
     }
+#endif
 }

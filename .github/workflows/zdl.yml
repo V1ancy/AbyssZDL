@@ -59,7 +59,7 @@ jobs:
       - name: Test hôte (gcc, même DSP que la pédale)
         run: |
           cd zms
-          cc -O2 -DABYSS_HOST -DZV_HOST -Isrc/airwindows/common -Isrc/custom/common \
+          cc -O2 -DABYSS_HOST -Isrc/airwindows/common \
              -o /tmp/abyss_host src/custom/abyss/host.c src/custom/abyss/abyss.c -lm
           echo "host build OK"
 

@@ -1,0 +1,81 @@
+name: Build ZDL (Abyss, Zoom MultiStomp)
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+env:
+  TI_ROOT: ${{ github.workspace }}/ti-cgt-c6000_8.5.0.LTS
+
+jobs:
+  build:
+    runs-on: ubuntu-22.04
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Cache compilateur TI
+        id: ti-cache
+        uses: actions/cache@v4
+        with:
+          path: ti-cgt-c6000_8.5.0.LTS
+          key: ti-cgt-c6000-8.5.0-lts
+
+      - name: Installer le compilateur TI
+        if: steps.ti-cache.outputs.cache-hit != 'true'
+        env:
+          TI_CGT_URL: ${{ secrets.TI_CGT_URL }}
+        run: |
+          sudo apt-get update && sudo apt-get install -y libc6-i386
+          F=ti_cgt_c6000_8.5.0.LTS_linux-x64_installer.bin
+          if [ -n "$TI_CGT_URL" ]; then
+            curl -fL "$TI_CGT_URL" -o ti_installer.bin
+          else
+            curl -fL "https://software-dl.ti.com/codegen/esd/cgt_public_sw/C6000/8.5.0.LTS/$F" -o ti_installer.bin \
+            || curl -fL "https://dr-download.ti.com/software-development/ide-configuration-compiler-or-debugger/MD-vqU2jj6ibH/8.5.0.LTS/$F" -o ti_installer.bin
+          fi
+          chmod +x ti_installer.bin
+          ./ti_installer.bin --mode unattended --prefix "$GITHUB_WORKSPACE"
+          ls "$TI_ROOT/bin" | head
+
+      - name: Cloner le dépôt ZoomMultistompZDL
+        run: git clone --depth 1 https://github.com/themanro/ZoomMultistompZDL.git zms
+
+      - name: Fichiers Zoom/TI requis par le linker (depuis l'historique du dépôt)
+        run: |
+          git clone --filter=blob:none --no-checkout https://github.com/themanro/ZoomMultistompZDL.git hist
+          cd hist
+          git checkout 5074fbd5d96781d3f8861b6a3cbc93c7cbcb2854~1 -- \
+            build/linesel_handlers.bin build/air_knob3_edit.bin build/divf_rts.bin \
+            build/c6xabi_attributes.bin build/TI_section_flags.bin
+          cp build/*.bin ../zms/build/
+
+      - name: Copier Abyss dans le dépôt et appliquer le patch
+        run: |
+          mkdir -p zms/src/custom/abyss
+          cp src/custom/abyss/* zms/src/custom/abyss/
+          cd zms && git apply src/custom/abyss/selector_metadata.patch
+
+      - name: Test hôte (gcc, même DSP que la pédale)
+        run: |
+          cd zms
+          cc -O2 -DABYSS_HOST -DZV_HOST -Isrc/airwindows/common -Isrc/custom/common \
+             -o /tmp/abyss_host src/custom/abyss/host.c src/custom/abyss/abyss.c -lm
+          echo "host build OK"
+
+      - name: Compiler le ZDL
+        run: |
+          cd zms
+          python3 src/custom/abyss/build.py
+          ls -l dist/
+
+      - name: Diagnostic (sections du .obj)
+        if: always()
+        run: |
+          cd zms/src/custom/abyss
+          "$TI_ROOT/bin/ofd6x" abyss.obj 2>&1 | grep -E "^ +[0-9]+ \.|Number of Sections" | head -30 || true
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Abyss-ZDL
+          path: zms/dist/Abyss.*

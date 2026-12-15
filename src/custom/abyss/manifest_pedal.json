@@ -1,0 +1,20 @@
+{
+  "effect_name": "Abyss",
+  "comment": "PEDAL BUILD manifest for Abyss (6-knob): a delay that turns into a reverb, after the idea of Valhalla Supermassive, reduced to six controls. An 8-line feedback delay network at half rate (Cloud's tank) whose lines are spread by Mode and stretched and smeared by Warp.",
+  "audio_func_name": "Fx_DLY_Abyss",
+  "gid": 8,
+  "gid_comment": "0x08 = Delay category -> SONAME prefix ZDL_DLY_.",
+  "fxid": 760,
+  "fxid_comment": "0x02F8. Outside the pack's 400-499 block and the NAM 500-699 / 900+ reservations.",
+  "fxid_version": "0.01",
+  "flags_byte": 1,
+  "dsp_cost": 45.0,
+  "params": [
+    {"name": "Mode", "max": 3, "default": 1, "comment": "params[5]. Named steps Echo, Bloom, Deep, Taps: tight echo cluster, spread reverb-delay, long dark wash, long multitap that melts into a reverb."},
+    {"name": "Warp", "max": 100, "default": 50, "comment": "params[6]. Size and smear together: short distinct echoes at 0, a long blurred wash at 100."},
+    {"name": "Fdbk", "max": 100, "default": 55, "comment": "params[7]. Feedback: one repeat at 0, endless at 100 (holds the tail, takes no new sound)."},
+    {"name": "Tone", "max": 100, "default": 60, "comment": "params[8]. Damping in the loop: dark to bright. A fixed 100 Hz low cut stays in the loop."},
+    {"name": "Mod", "max": 100, "default": 30, "comment": "params[9]. Movement of the lines: chorus at middle settings, detune at the top."},
+    {"name": "Mix", "max": 100, "default": 40, "comment": "params[10]. Dry/wet."}
+  ]
+}
